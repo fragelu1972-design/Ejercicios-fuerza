@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App de Fuerza Integral - Running & Condromalacia Rotuliana</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --primary-hover: #172554;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #0f172a;
+            --text-muted: #475569;
+            --warning-bg: #fef3c7;
+            --warning-border: #d97706;
+            --accent-phase: #6366f1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0 30px 0;
+        }
+
+        header h1 {
+            color: var(--primary);
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .alert-box {
+            background-color: var(--warning-bg);
+            border-left: 4px solid var(--warning-border);
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+
+        /* Selector de Fases */
+        .phase-nav {
+            display: flex;
+            background: #edf2f7;
+            padding: 6px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            gap: 5px;
+        }
+
+        .phase-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            padding: 12px 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .phase-btn.active {
+            background: var(--card-bg);
+            color: var(--primary);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            margin-bottom: 25px;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 10px;
+        }
+
+        .phase-badge {
+            font-size: 0.8rem;
+            background-color: #e0e7ff;
+            color: var(--accent-phase);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        /* Lista de Ejercicios Detallada */
+        .exercise-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .exercise-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 18px;
+        }
+
+        .ex-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .ex-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .ex-series {
+            font-size: 0.9rem;
+            background: #e2e8f0;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .ex-section {
+            margin-top: 8px;
+            font-size: 0.9rem;
+        }
+
+        .ex-section strong {
+            color: var(--primary-light);
+        }
+
+        /* Zona de Acciones */
+        .action-zone {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .btn-success { background-color: var(--success); color: white; }
+        .btn-success:hover { background-color: #059669; }
+        .btn-danger { background-color: var(--danger); color: white; }
+        .btn-danger:hover { background-color: #dc2626; }
+        .btn-secondary { background-color: #64748b; color: white; font-size: 0.85rem; padding: 8px 16px; }
+        .btn-secondary:hover { background-color: #475569; }
+
+        /* Historial y Tabla */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.95rem;
+        }
+
+        th {
+            background-color: #f1f5f9;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .status-hecho { color: var(--success); font-weight: bold; }
+        .status-no { color: var(--danger); font-weight: bold; }
+        .badge-fase-table {
+            font-size: 0.75rem;
+            background: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .history-footer {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Mi Plan de Fuerza Full-Body</h1>
+        <p>Tren Inferior, Superior & Core | Adaptado para Corredores (Condromalacia Derecha)</p>
+    </header>
+
+    <div class="alert-box">
+        <strong>⚠️ CRITERIO MÉDICO-DEPORTIVO CLAVE:</strong> 
+        Esta rutina combina el blindaje de la rodilla con el fortalecimiento del torso. 
+        <strong>Al hacer planchas o flexiones:</strong> Apoya los pies firmes en el suelo o usa las rodillas si necesitas descargar tensión, asegurando que la pierna derecha no realice giros ni fuerzas extrañas.
+    </div>
+
+    <!-- Navegación de Fases -->
+    <nav class="phase-nav">
+        <button class="phase-btn active" onclick="cambiarFase(1, this)">Fase 1: Estabilidad (Mes 1-2)</button>
+        <button class="phase-btn" onclick="cambiarFase(2, this)">Fase 2: Carga e Hipertrofia (Mes 3-4)</button>
+        <button class="phase-btn" onclick="cambiarFase(3, this)">Fase 3: Fuerza Máxima (Mes 5-6)</button>
+    </nav>
+
+    <!-- Bloque Dinámico de Ejercicios -->
+    <div class="card">
+        <div class="card-title">
+            <span id="nombre-fase-vista">Fase 1: Adaptación Anatómica y Estabilidad</span>
+            <span class="phase-badge" id="badge-fase-tiempo">Meses 1 y 2</span>
+        </div>
+        <div class="exercise-list" id="contenedor-ejercicios">
+            <!-- Cargados por JavaScript -->
+        </div>
+
+        <div class="action-zone">
+            <button class="btn btn-success" onclick="registrarEntrenamiento(true)">¡Entreno Completado! ✅</button>
+            <button class="btn btn-danger" onclick="registrarEntrenamiento(false)">Hoy no se pudo entrenar ❌</button>
+        </div>
+    </div>
+
+    <!-- Historial de Registro -->
+    <div class="card">
+        <div class="card-title">Historial y Registro Semanal</div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Día</th>
+                        <th>Fase activa</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="historial-body">
+                    <!-- Registros dinámicos -->
+                </tbody>
+            </table>
+        </div>
+        <div class="history-footer">
+            <button class="btn btn-secondary" onclick="limpiarHistorial()">Borrar Historial Completo</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const planEntrenamiento = {
+        1: {
+            titulo: "Fase 1: Adaptación Anatómica y Estabilidad",
+            tiempo: "Meses 1 y 2 (Frecuencia: 2 días/semana)",
+            ejercicios: [
+                {
+                    nombre: "1. Puente de Glúteo Unilateral",
+                    series: "3 series x 12 repeticiones (por pierna)",
+                    ejecucion: "Tumbado boca arriba con rodillas dobladas. Eleva la pierna izquierda. Empuja firmemente con el talón derecho para elevar la cadera hasta alinear muslos y tronco. Aprieta el glúteo arriba 1 segundo.",
+                    condromalacia: "Trabajo puro de cadena posterior sin presión ni cizallamiento en la rótula.",
+                    running: "Estabiliza la pelvis lateralmente, evitando oscilaciones lesivas en carrera."
+                },
+                {
+                    nombre: "2. Flexiones inclinadas (Manos elevadas en banco/mesa)",
+                    series: "3 series x 10-12 repeticiones",
+                    ejecucion: "Coloca las manos en una superficie elevada (banco, mesa o pared) separadas un poco más del ancho de los hombros. Mantén el cuerpo completamente recto de la cabeza a los talones. Baja el pecho hacia la superficie flexionando los codos a 45° respecto al cuerpo y empuja hacia arriba.",
+                    condromalacia: "Al estar inclinado, el peso corporal se desplaza hacia los brazos, dejando las rodillas apoyadas firmes en el suelo con mínima carga.",
+                    running: "Fortalece el pectoral, tríceps y hombros, mejorando la resistencia postural del torso."
+                },
+                {
+                    nombre: "3. Sentadilla de Copa (Goblet) Isométrica en Pared",
+                    series: "3 series x 30 segundos",
+                    ejecucion: "Apoya la espalda en la pared y deslízate hacia abajo. Frena la bajada estrictamente a unos 60º de flexión (lejos de los 90º). Sujeta un peso ligero contra el pecho y mantén la posición.",
+                    condromalacia: "La contracción isométrica en ángulos abiertos fortalece el vasto medial para centrar y guiar la rótula correctamente.",
+                    running: "Prepara la musculatura anterior para absorber los impactos de las bajadas."
+                },
+                {
+                    nombre: "4. Plancha Frontal Abdominal (Core)",
+                    series: "3 series x 30-45 segundos",
+                    ejecucion: "Apóyate en los antebrazos y las puntas de los pies. Mantén el cuerpo en línea recta horizontal. Contrae fuertemente el abdomen y los glúteos para evitar que la pelvis caiga. Si molesta la pierna derecha, puedes apoyar las rodillas sobre una esterilla blanda.",
+                    condromalacia: "Cero impacto y movimiento articular en la rodilla, pero máxima activación de soporte cilíndrico abdominal.",
+                    running: "Un core fuerte transfiere la energía de forma eficiente entre el tren superior e inferior en cada zancada."
+                },
+                {
+                    nombre: "5. Abducción de Cadera Tumbado de Lado (Clam Shell o Almeja)",
+                    series: "3 series x 15 repeticiones (por pierna)",
+                    ejecucion: "Túmbate de lado con las caderas y rodillas dobladas a 45°, una pierna sobre otra. Manteniendo los talones juntos, abre la rodilla de arriba todo lo que puedas sin balancear la pelvis hacia atrás. Baja despacio.",
+                    condromalacia: "Aísla el glúteo medio sin que la articulación de la rodilla derecha maneje cargas pesadas.",
+                    running: "Evita que la rodilla colapse hacia dentro (valgo dinámico) al pisar el asfalto."
+                },
+                {
+                    nombre: "6. Elevación de Talones en Escalón",
+                    series: "3 series x 15 repeticiones (a dos piernas)",
+                    ejecucion: "Puntas de los pies en el borde de un escalón. Baja los talones controladamente por debajo del nivel del escalón y elévate con fuerza buscando quedar de puntillas.",
+                    condromalacia: "Un tobillo fuerte y móvil absorbe los primeros picos de fuerza, liberando de presión secundaria a la rótula.",
+                    running: "Desarrolla resistencia local en el sóleo, músculo que soporta la mayor carga de fatiga en el fondo."
+                }
+            ]
+        },
+        2: {
+            titulo: "Fase 2: Fuerza Hipertrofia Funcional",
+            tiempo: "Meses 3 y 4 (Frecuencia: 2-3 días/semana)",
+            ejercicios: [
+                {
+                    nombre: "1. Peso Muerto Rumano con Mancuernas (Pesado)",
+                    series: "3 series x 10 repeticiones",
+                    ejecucion: "De pie, mancuernas al frente. Lleva la cadera hacia atrás manteniendo la espalda completamente recta y las rodillas solo ligeramente desbloqueadas. Baja el peso rozando los muslos y sube apretando glúteos e isquios.",
+                    condromalacia: "Al no flexionar las rodillas bajo carga, el tendón rotuliano no sufre estrés compresivo.",
+                    running: "Aumenta la fuerza de propulsión trasera en las subidas y aceleraciones."
+                },
+                {
+                    nombre: "2. Flexiones en el Suelo (Tradicionales o de Rodillas)",
+                    series: "3 series x 10 repeticiones",
+                    ejecucion: "Manos en el suelo al ancho de hombros. Baja todo el cuerpo en bloque hasta que el pecho quede a un par de centímetros del suelo. Mantén el abdomen firme. Si te cuesta mantener la línea o la rodilla derecha se tensa, apoya firmemente ambas rodillas.",
+                    condromalacia: "Excelente ejercicio de empuje superior que reta al abdomen de forma isométrica sin flexión de rodilla.",
+                    running: "Mantiene la estabilidad escapular, fundamental para una técnica de braceo limpia y eficiente."
+                },
+                {
+                    nombre: "3. Sentadilla de Copa (Goblet) Dinámica Controlada",
+                    series: "3 series x 10 repeticiones",
+                    ejecucion: "Sujeta una mancuerna pesada vertical contra el pecho. Realiza la sentadilla bajando despacio (3 segundos de bajada). Frena la flexión a los 70° (antes de la horizontal) para proteger el cartílago. Sube firme.",
+                    condromalacia: "Pasamos a la fase dinámica pero respetando el rango angular seguro que evita el rozamiento excesivo de la rótula.",
+                    running: "Mejora la co-contracción protectora de cuádriceps e isquiotibiales."
+                },
+                {
+                    nombre: "4. Plancha Lateral de Rodillas con Elevación de Cadera",
+                    series: "3 series x 10 repeticiones (por lado)",
+                    ejecucion: "De lado, apoya el antebrazo y las rodillas flexionadas a 90° hacia atrás. Eleva la cadera del suelo hasta alinear el cuerpo y, simultáneamente, levanta la pierna de arriba. Aguanta 1 segundo y desciende suave.",
+                    condromalacia: "Exige fuerza lateral al glúteo sin que la rodilla derecha sufra ninguna presión vertical.",
+                    running: "Evita la caída de la cadera contraria cuando estás apoyado en un solo pie al correr."
+                },
+                {
+                    nombre: "5. Remo con Mancuernas para Espalda",
+                    series: "3 series x 12 repeticiones",
+                    ejecucion: "Flexiona ligeramente las caderas manteniendo la espalda recta (casi paralela al suelo). Deja colgar las mancuernas e intensifica la subida llevando los codos hacia atrás, buscando exprimir tus escápulas. Baja controlado.",
+                    condromalacia: "Postura estática de piernas que no estresa el cartílago de la rodilla, pero fortalece toda la cadena superior trasera.",
+                    running: "Evita la postura encorvada del corredor fatigado, abriendo la caja torácica para optimizar la entrada de oxígeno."
+                },
+                {
+                    nombre: "6. Elevación de Talones Unilateral (A una pierna)",
+                    series: "3 series x 12 repeticiones (por pierna)",
+                    ejecucion: "Apoya únicamente un pie en el escalón y realiza el recorrido completo de subida y bajada. Usa la pared como apoyo ligero para mantener el equilibrio.",
+                    condromalacia: "Iguala la fuerza elástica de ambos tobillos, previniendo sobrecargas asimétricas.",
+                    running: "Se transfiere directamente a la fase de despegue monopodal de la carrera de fondo."
+                }
+            ]
+        },
+        3: {
+            titulo: "Fase 3: Fuerza Máxima y Coordinación Unilateral",
+            tiempo: "Meses 5 y 6 (Frecuencia: 2 días/semana)",
+            ejercicios: [
+                {
+                    nombre: "1. Peso Muerto Rumano a una Sola Pierna (Single-Leg RDL)",
+                    series: "4 series x 6-8 repeticiones (por pierna)",
+                    ejecucion: "Sujeta una mancuerna con la mano izquierda y apóyate sobre el pie derecho. Lleva la pierna izquierda recta hacia atrás mientras inclinas el tronco adelante, manteniendo la espalda recta. Vuelve arriba apretando el glúteo derecho.",
+                    condromalacia: "Brutal control de estabilidad neuromuscular en la cadera derecha sin compresión de rodilla.",
+                    running: "Transfiere la fuerza de forma idéntica al gesto de la carrera de fondo."
+                },
+                {
+                    nombre: "2. Zancadas (Lunges) hacia Atrás con Mancuernas",
+                    series: "4 series x 6 repeticiones (por pierna - Peso exigente)",
+                    ejecucion: "De pie con mancuernas pesadas. Da un paso largo HACIA ATRÁS con la pierna izquierda y desciende la cadera. La rodilla de delante (derecha) se dobla alineada con el pie sin desplazarse adelante. Vuelve empujando desde el talón derecho.",
+                    condromalacia: "El vector de fuerza hacia atrás disminuye radicalmente el estrés de cizallamiento en la rótula frente a la zancada hacia adelante.",
+                    running: "Desarrolla fuerza máxima monopodal para optimizar la economía de carrera."
+                },
+                {
+                    nombre: "3. Flexiones de brazos con parada abajo (Push-up con liberación de manos)",
+                    series: "4 series x 6-8 repeticiones",
+                    ejecucion: "Baja en posición de flexión estricta hasta apoyar por completo el pecho en el suelo. Despega las palmas de las manos del suelo un milisegundo (liberación) para perder la energía elástica, apóyalas de nuevo y empuja el suelo de forma explosiva hasta estirar los brazos.",
+                    condromalacia: "Ejercicio seguro para el tren inferior que trabaja la fuerza explosiva del torso superior.",
+                    running: "Desarrolla fuerza útil y reclutamiento rápido de fibras en el tren superior para los esprints o subidas exigentes."
+                },
+                {
+                    nombre: "4. Plancha Frontal Dinámica con toque de hombros (Shoulder Taps)",
+                    series: "3 series x 40 segundos (Alternando lados)",
+                    ejecucion: "En posición de plancha sobre las palmas de las manos (brazos estirados). Sin balancear ni rotar las caderas, levanta la mano derecha y toca el hombro izquierdo. Regresa y repite con la mano izquierda al hombro derecho.",
+                    condromalacia: "Exige al core estabilizar fuerzas rotacionales mientras las rodillas se mantienen estiradas y seguras.",
+                    running: "Bloquea los movimientos parásitos de la pelvis al correr, ahorrando energía valiosa."
+                },
+                {
+                    nombre: "5. Sentadilla Goblet Dinámica Pesada",
+                    series: "4 series x 6 repeticiones (Carga alta)",
+                    ejecucion: "Usa una mancuerna pesada. Baja de forma controlada hasta un máximo de 80° (límitando justo antes de la horizontal). Sube concentrando la fuerza en las piernas y abdomen.",
+                    condromalacia: "La alta carga estimula la densidad del tendón y activa el cuádriceps de forma protectora.",
+                    running: "Aumenta la rigidez muscular-tendinosa para rebotar mejor en el suelo en cada zancada."
+                },
+                {
+                    nombre: "6. Elevación de Talones Unilateral con Mancuerna",
+                    series: "4 series x 6-8 repeticiones (Carga alta)",
+                    ejecucion: "De pie en el escalón a una pierna. Sujeta una mancuerna pesada en la mano del mismo lado de la pierna que trabaja. Eleva el talón de forma explosiva y baja muy despacio.",
+                    condromalacia: "Fortalece profundamente el tendón de Aquiles, liberando la rodilla de absorber todo el impacto.",
+                    running: "Proporciona un despegue potente y reactivo, acortando el tiempo de contacto con el suelo."
+                }
+            ]
+        }
+    };
+
+    let faseActual = 1;
+
+    function cargarEjercicios(fase) {
+        faseActual = fase;
+        const datosFase = planEntrenamiento[fase];
+        
+        document.getElementById("nombre-fase-vista").textContent = datosFase.titulo;
+        document.getElementById("badge-fase-tiempo").textContent = datosFase.tiempo;
+        
+        const contenedor = document.getElementById("contenedor-ejercicios");
+        contenedor.innerHTML = "";
+
+        datosFase.ejercicios.forEach(ex => {
+            const div = document.createElement("div");
+            div.className = "exercise-item";
+            div.innerHTML = `
+                <div class="ex-header">
+                    <span class="ex-title">${ex.nombre}</span>
+                    <span class="ex-series">${ex.series}</span>
+                </div>
+                <div class="ex-section"><strong>Ejecución técnica:</strong> ${ex.ejecucion}</div>
+                <div class="ex-section"><strong>Protección Rodilla:</strong> ${ex.condromalacia}</div>
+                <div class="ex-section"><strong>Beneficio Runner:</strong> ${ex.running}</div>
+            `;
+            contenedor.appendChild(div);
+        });
+    }
+
+    function cambiarFase(fase, boton) {
+        document.querySelectorAll(".phase-btn").forEach(btn => btn.classList.remove("active"));
+        boton.classList.add("active");
+        cargarEjercicios(fase);
+    }
+
+    function registrarEntrenamiento(completado) {
+        const diasSemana = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+        const ahora = new Date();
+        
+        const fechaStr = ahora.toLocaleDateString('es-ES');
+        const diaNombre = diasSemana[ahora.getDay()];
+        const estado = completado ? "COMPLETADO" : "NO COMPLETADO";
+
+        const nuevoRegistro = {
+            fecha: fechaStr,
+            dia: diaNombre,
+            fase: `Fase ${faseActual}`,
+            estado: estado
+        };
+
+        let historial = JSON.parse(localStorage.getItem("historialFuerzaCompleto")) || [];
+        historial.unshift(nuevoRegistro);
+        localStorage.setItem("historialFuerzaCompleto", JSON.stringify(historial));
+
+        mostrarHistorial();
+    }
+
+    function mostrarHistorial() {
+        const tbody = document.getElementById("historial-body");
+        tbody.innerHTML = "";
+        
+        const historial = JSON.parse(localStorage.getItem("historialFuerzaCompleto")) || [];
+
+        if (historial.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" style="color: #64748b; text-align: center; padding: 20px;">No hay entrenamientos registrados aún. ¡Empieza hoy!</td></tr>`;
+            return;
+        }
+
+        historial.forEach(reg => {
+            const tr = document.createElement("tr");
+            
+            const tdFecha = document.createElement("td");
+            tdFecha.textContent = reg.fecha;
+            
+            const tdDia = document.createElement("td");
+            tdDia.textContent = reg.dia;
+            
+            const tdFase = document.createElement("td");
+            tdFase.innerHTML = `<span class="badge-fase-table">${reg.fase}</span>`;
+            
+            const tdEstado = document.createElement("td");
+            if (reg.estado === "COMPLETADO") {
+                tdEstado.innerHTML = `<span class="status-hecho">Completado 🎉</span>`;
+            } else {
+                tdEstado.innerHTML = `<span class="status-no">No hecho ❌</span>`;
+            }
+
+            tr.appendChild(tdFecha);
+            tr.appendChild(tdDia);
+            tr.appendChild(tdFase);
+            tr.appendChild(tdEstado);
+            tbody.appendChild(tr);
+        });
+    }
+
+    function limpiarHistorial() {
+        if (confirm("¿Estás seguro de que quieres vaciar por completo todo tu historial de 6 meses?")) {
+            localStorage.removeItem("historialFuerzaCompleto");
+            mostrarHistorial();
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        cargarEjercicios(1);
+        mostrarHistorial();
+    });
+</script>
+
+</body>
+</html>
